@@ -1,7 +1,7 @@
 package com.example.jettriviachris.data
 
 
-class DataOrException<T,Boolean, E: Exception>(
+data class DataOrException<T, E: Exception>(
     var data: T? = null,
     var loading: Boolean? = null,
     var e: E? = null

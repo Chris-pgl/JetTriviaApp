@@ -4,6 +4,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.util.copy
 import com.example.jettriviachris.data.DataOrException
 import com.example.jettriviachris.model.QuestionItem
 import com.example.jettriviachris.repo.QuestionRepository
@@ -12,27 +13,23 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class QuestionViewModel @Inject constructor(private val repository: QuestionRepository): ViewModel() {
+class QuestionViewModel @Inject constructor(
+    private val repository: QuestionRepository
+) : ViewModel() {
 
-    val data: MutableState<DataOrException<ArrayList<QuestionItem>, Boolean, Exception>> =
-        mutableStateOf(DataOrException(null, true, Exception("")) )
-
+    var data = mutableStateOf(DataOrException<ArrayList<QuestionItem>, Exception>())
 
     init {
         getAllQuestions()
     }
 
-
-
-    private fun getAllQuestions(){
+    private fun getAllQuestions() {
         viewModelScope.launch {
-            data.value.loading = true
+            data.value = data.value.copy(loading = true)
+
             data.value = repository.getAllQuestions()
-            if(data.value.data.toString().isNotEmpty()){
-                data.value.loading = false
-            }
+
+            data.value = data.value.copy(loading = false)
         }
     }
-
-
 }

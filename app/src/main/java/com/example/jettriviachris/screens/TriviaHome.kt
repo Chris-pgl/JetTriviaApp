@@ -5,6 +5,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.jettriviachris.component.Questions
 
 @Composable
-fun TriviaHome( viewModel: QuestionViewModel = hiltViewModel()) {
+fun TriviaHome(viewModel: QuestionViewModel = hiltViewModel()) {
     Questions(viewModel)
 }

@@ -3,21 +3,37 @@ package com.example.jettriviachris.component
 import android.R
 import android.util.Log
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -31,44 +47,168 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.jettriviachris.model.QuestionItem
 import com.example.jettriviachris.screens.QuestionViewModel
 import com.example.jettriviachris.util.AppColors
 
 @Composable
 fun Questions(viewModel: QuestionViewModel) {
-    val questions = viewModel.data.value.data?.toMutableList()
-    if (viewModel.data.value.loading == true){
-        CircularProgressIndicator()
-        Log.d("Loading", "Questions: ...Loading... ")
-    }else{
-        Log.d("Loading", "Questions: Loading STOPPED..")
-        questions?.forEach { questionItem ->
-            Log.d("Result", "Questions: ${questionItem.question}")
+
+    val data = viewModel.data.value
+
+    when {
+
+        data.loading == true -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+
+        !data.data.isNullOrEmpty() -> {
+
+            QuestionDisplay(
+                question = data.data!!.first(),
+                onNextClicked = {}
+            )
+        }
+
+        else -> {
+
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("No Questions Found")
+            }
         }
     }
-
 }
 
-@Preview
 @Composable
-fun QuestionDisplay(){
-    val pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
-    Surface(modifier = Modifier
-        .fillMaxWidth()
-        .fillMaxHeight()
-        .padding(4.dp),
-        color = AppColors.mDarkPurple
-    ){
-        Column(modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.Top,
-            horizontalAlignment = Alignment.Start) {
-            QuestionTracker()
-            DrawDotterLine(pathEffect)
+fun QuestionDisplay(
+    question: QuestionItem,
+    onNextClicked: () -> Unit
+) {
 
-
-        }
+    val choicesState = remember(question) {
+        question.choices?.toMutableList() ?: mutableListOf()
     }
 
+    val answerState = remember {
+        mutableStateOf<Int?>(null)
+    }
+
+    val correctAnswerState = remember {
+        mutableStateOf(false)
+    }
+
+    val updateAnswer: (Int) -> Unit = { index ->
+
+        answerState.value = index
+
+        correctAnswerState.value =
+            choicesState[index] == question.answer
+    }
+
+    val pathEffect = PathEffect.dashPathEffect(
+        floatArrayOf(10f, 10f),
+        0f
+    )
+
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(4.dp),
+        color = AppColors.mDarkPurple
+    ) {
+
+        Column(
+            modifier = Modifier.padding(12.dp)
+        ) {
+
+            QuestionTracker(
+                counter = 1,
+                outOf = 10
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            DrawDotterLine(pathEffect)
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = question.question,
+                modifier = Modifier.padding(6.dp),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = AppColors.mOffWhite
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            choicesState.forEachIndexed { index, answerText ->
+
+                val backgroundColor =
+                    when {
+                        answerState.value == null -> Color.Transparent
+
+                        index == answerState.value &&
+                                correctAnswerState.value -> {
+                            Color.Green.copy(alpha = 0.2f)
+                        }
+
+                        index == answerState.value &&
+                                !correctAnswerState.value -> {
+                            Color.Red.copy(alpha = 0.2f)
+                        }
+
+                        else -> Color.Transparent
+                    }
+
+                Row(
+                    modifier = Modifier
+                        .padding(3.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(backgroundColor)
+                        .border(
+                            width = 2.dp,
+                            color = AppColors.mLightGray,
+                            shape = RoundedCornerShape(15.dp)
+                        )
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    RadioButton(
+                        selected = (answerState.value == index),
+                        onClick = {
+                            updateAnswer(index)
+                        }
+                    )
+
+                    Text(
+                        text = answerText,
+                        color = AppColors.mOffWhite,
+                        fontSize = 16.sp
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = onNextClicked,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text("Next")
+            }
+        }
+    }
 }
 
 
@@ -113,8 +253,6 @@ fun QuestionTracker(
 }
 
 
-
-
 @Composable
 fun DrawDotterLine(pathEffect: PathEffect){
     Canvas(modifier = Modifier.fillMaxWidth().height(1.dp)){
@@ -125,3 +263,4 @@ fun DrawDotterLine(pathEffect: PathEffect){
             pathEffect = pathEffect)
     }
 }
+
