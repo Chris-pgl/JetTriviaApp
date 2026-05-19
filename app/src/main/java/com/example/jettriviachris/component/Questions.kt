@@ -46,6 +46,7 @@ import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -291,7 +292,7 @@ fun DrawDotterLine(pathEffect: PathEffect){
 }
 
 
-
+@Preview
 @Composable
 fun ShowProgress(score: Int = 12){
 
@@ -327,7 +328,16 @@ fun ShowProgress(score: Int = 12){
             colors = buttonColors(
                 containerColor = Color.Transparent,
                 disabledContainerColor = Color.Transparent
-            )) { }
+            )) {
+            Text(text = (score*10).toString(),
+                modifier = Modifier.clip(RoundedCornerShape(23.dp))
+                    .fillMaxHeight(0.87f)
+                    .fillMaxWidth()
+                    .padding(6.dp),
+                color = AppColors.mOffWhite,
+                textAlign = TextAlign.Center)
+
+        }
     }
 }
 
