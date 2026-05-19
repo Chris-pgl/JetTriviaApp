@@ -131,7 +131,7 @@ fun QuestionDisplay(
 
             QuestionTracker(
                 counter = 1,
-                outOf = 10
+                outOf = 100
             )
 
             Spacer(modifier = Modifier.height(10.dp))
