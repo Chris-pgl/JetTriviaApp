@@ -115,11 +115,11 @@ fun QuestionDisplay(
         question.choices?.toMutableList() ?: mutableListOf()
     }
 
-    val answerState = remember {
+    val answerState = remember(question) {
         mutableStateOf<Int?>(null)
     }
 
-    val correctAnswerState = remember {
+    val correctAnswerState = remember(question) {
         mutableStateOf(false)
     }
 
@@ -146,7 +146,8 @@ fun QuestionDisplay(
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
-            ShowProgress(score = questionIndex.value)
+
+            if (questionIndex.value >= 3) ShowProgress(score = questionIndex.value)
 
             QuestionTracker(
                 counter = questionIndex.value,
@@ -290,7 +291,7 @@ fun DrawDotterLine(pathEffect: PathEffect){
 }
 
 
-@Preview
+
 @Composable
 fun ShowProgress(score: Int = 12){
 
