@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
@@ -55,10 +56,12 @@ import com.example.jettriviachris.util.AppColors
 fun Questions(viewModel: QuestionViewModel) {
 
     val data = viewModel.data.value
+    val questionIndex = remember { mutableStateOf(0) }
 
     when {
 
         data.loading == true -> {
+
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -69,9 +72,19 @@ fun Questions(viewModel: QuestionViewModel) {
 
         !data.data.isNullOrEmpty() -> {
 
+            val questions = data.data!!
+            val question = questions[questionIndex.value]
+
             QuestionDisplay(
-                question = data.data!!.first(),
-                onNextClicked = {}
+                question = question,
+                questionIndex = questionIndex,
+                viewModel = viewModel,
+                onNextClicked = {
+
+                    if (questionIndex.value < questions.lastIndex) {
+                        questionIndex.value++
+                    }
+                }
             )
         }
 
@@ -90,6 +103,8 @@ fun Questions(viewModel: QuestionViewModel) {
 @Composable
 fun QuestionDisplay(
     question: QuestionItem,
+    questionIndex: MutableState<Int>,
+    viewModel: QuestionViewModel,
     onNextClicked: () -> Unit
 ) {
 
@@ -130,7 +145,7 @@ fun QuestionDisplay(
         ) {
 
             QuestionTracker(
-                counter = 1,
+                counter = questionIndex.value,
                 outOf = 100
             )
 
@@ -203,7 +218,11 @@ fun QuestionDisplay(
 
             Button(
                 onClick = onNextClicked,
-                modifier = Modifier.align(Alignment.End)
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                shape = RoundedCornerShape(34.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AppColors.mLightGray
+                )
             ) {
                 Text("Next")
             }
@@ -255,7 +274,9 @@ fun QuestionTracker(
 
 @Composable
 fun DrawDotterLine(pathEffect: PathEffect){
-    Canvas(modifier = Modifier.fillMaxWidth().height(1.dp)){
+    Canvas(modifier = Modifier
+        .fillMaxWidth()
+        .height(1.dp)){
         drawLine(
             color = AppColors.mLightGray,
             start = Offset(0f,0f),
