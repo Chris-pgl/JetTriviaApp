@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonDefaults.buttonColors
 
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
@@ -28,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -143,6 +146,7 @@ fun QuestionDisplay(
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
+            ShowProgress(score = questionIndex.value)
 
             QuestionTracker(
                 counter = questionIndex.value,
@@ -282,6 +286,47 @@ fun DrawDotterLine(pathEffect: PathEffect){
             start = Offset(0f,0f),
             end = Offset(size.width, y = 0f),
             pathEffect = pathEffect)
+    }
+}
+
+
+@Preview
+@Composable
+fun ShowProgress(score: Int = 12){
+
+    val gradient = Brush.linearGradient(listOf(
+        Color(0xFFF95075), Color(0xFFBE6BE5)))
+
+    val progressFactor by remember(score) { mutableStateOf(score*0.005f) }
+    //creazione container
+    Row(modifier = Modifier
+        .padding(3.dp)
+        .fillMaxWidth()
+        .height(45.dp)
+        .border(width = 4.dp,
+            brush = Brush.linearGradient(
+                colors = listOf(AppColors.mLightBlue, AppColors.mLightPurple)),
+            shape = RoundedCornerShape(34.dp))
+        .clip(RoundedCornerShape(
+            topStartPercent = 50,
+            topEndPercent = 50,
+            bottomEndPercent = 50,
+            bottomStartPercent = 50))
+        .background(Color.Transparent),
+        verticalAlignment = Alignment.CenterVertically){
+
+        //barra di progresso dentro il container
+        Button(
+            modifier = Modifier.fillMaxWidth(progressFactor)
+                .background(brush = gradient),
+            onClick = {},
+            contentPadding = PaddingValues(1.dp),
+            enabled = false,
+            elevation = null,
+            colors = buttonColors(
+                containerColor = Color.Transparent,
+                disabledContainerColor = Color.Transparent
+            )) { }
     }
 }
 
