@@ -32,4 +32,8 @@ class QuestionViewModel @Inject constructor(
             data.value = data.value.copy(loading = false)
         }
     }
+
+    fun getTotalQuestionCount(): Int{
+        return data.value.data?.toMutableList()?.size!!
+    }
 }

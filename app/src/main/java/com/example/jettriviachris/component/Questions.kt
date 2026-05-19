@@ -152,7 +152,7 @@ fun QuestionDisplay(
 
             QuestionTracker(
                 counter = questionIndex.value,
-                outOf = 100
+                outOf = viewModel.getTotalQuestionCount()
             )
 
             Spacer(modifier = Modifier.height(10.dp))
